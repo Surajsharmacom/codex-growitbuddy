@@ -2,8 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useAdmin } from "@/context/AdminContext";
 import { PageHeader, Card } from "@/components/admin/AdminField";
 import { Trash2, Download, RefreshCw, Search, Mail, User, Clock } from "lucide-react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface Lead {
   id: number;
@@ -51,7 +50,7 @@ export default function AdminLeads() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await authFetch(`${API_BASE}/admin/leads?type=${typeFilter}`);
+      const r = await authFetch(apiUrl(`/admin/leads?type=${typeFilter}`));
       const data = await r.json();
       setLeads(Array.isArray(data) ? data : []);
     } catch {
@@ -65,7 +64,7 @@ export default function AdminLeads() {
 
   async function handleDelete(id: number) {
     if (!confirm("Delete this lead permanently?")) return;
-    await authFetch(`${API_BASE}/admin/leads/${id}`, { method: "DELETE" });
+    await authFetch(apiUrl(`/admin/leads/${id}`), { method: "DELETE" });
     setLeads((prev) => prev.filter((l) => l.id !== id));
   }
 

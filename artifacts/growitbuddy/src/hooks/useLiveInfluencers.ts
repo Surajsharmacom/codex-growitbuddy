@@ -5,8 +5,7 @@ import {
   COUNTRIES,
   type Influencer,
 } from "@/data/influencers";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface InfluencerCache {
   items: Influencer[];
@@ -21,7 +20,7 @@ let inFlightInfluencers: Promise<InfluencerCache | null> | null = null;
 function fetchInfluencers(): Promise<InfluencerCache | null> {
   if (inFlightInfluencers) return inFlightInfluencers;
 
-  inFlightInfluencers = fetch(`${API_BASE}/admin/public/content/influencers`)
+  inFlightInfluencers = fetch(apiUrl("/admin/public/content/influencers"))
     .then((r) => (r.ok ? r.json() : null))
     .then((json) => {
       inFlightInfluencers = null;

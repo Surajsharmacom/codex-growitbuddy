@@ -1,8 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { X, ImageIcon, Upload } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiAssetUrl, apiUrl } from "@/lib/api";
 
 interface MediaItem {
   filename: string;
@@ -25,7 +24,7 @@ export function MediaLibrary({ onSelect, onClose }: Props) {
   async function load() {
     setLoading(true);
     try {
-      const res = await authFetch(`${API}/admin/media`);
+      const res = await authFetch(apiUrl("/admin/media"));
       if (res.ok) setItems(await res.json());
     } finally {
       setLoading(false);
@@ -40,7 +39,7 @@ export function MediaLibrary({ onSelect, onClose }: Props) {
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await authFetch(`${API}/admin/upload`, {
+      const res = await authFetch(apiUrl("/admin/upload"), {
         method: "POST",
         body: fd,
       });
@@ -114,7 +113,7 @@ export function MediaLibrary({ onSelect, onClose }: Props) {
                   title={item.filename}
                 >
                   <img
-                    src={item.url}
+                    src={apiAssetUrl(item.url)}
                     alt={item.filename}
                     className="w-full h-full object-cover"
                     loading="lazy"

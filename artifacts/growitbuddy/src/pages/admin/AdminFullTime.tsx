@@ -3,8 +3,7 @@ import { useAdmin } from "@/context/AdminContext";
 import { PageHeader, Card, SectionTitle, Input, Textarea, SaveBar } from "@/components/admin/AdminField";
 import { Plus, Trash2, Download, RefreshCw, ChevronDown, ChevronUp, Briefcase } from "lucide-react";
 import * as XLSX from "xlsx";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface Lead {
   id: number;
@@ -30,7 +29,7 @@ function ApplicationsPanel({ type, title }: { type: string; title: string }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await authFetch(`${API_BASE}/admin/leads?type=${type}`);
+      const r = await authFetch(apiUrl(`/admin/leads?type=${type}`));
       const data = await r.json();
       setLeads(Array.isArray(data) ? data : []);
     } catch {

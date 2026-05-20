@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import { ShieldCheck, ShieldX, AlertCircle, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import SEOMeta from "@/components/SEOMeta";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface CertResult {
   certificateId: string;
@@ -23,7 +22,7 @@ export default function VerifyCertificate() {
 
   useEffect(() => {
     if (!id) { setResult("not_found"); setLoading(false); return; }
-    fetch(`${API_BASE}/admin/public/certificate/${encodeURIComponent(id.toUpperCase())}`)
+    fetch(apiUrl(`/admin/public/certificate/${encodeURIComponent(id.toUpperCase())}`))
       .then(async (res) => {
         if (res.status === 404) return setResult("not_found");
         if (!res.ok) return setResult("error");

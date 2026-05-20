@@ -1,10 +1,19 @@
 {
   "name": "workspace",
   "version": "0.0.0",
+  "packageManager": "pnpm@10.18.3",
   "license": "MIT",
   "scripts": {
-    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
+    "preinstall": "node -e \"const ua=process.env.npm_config_user_agent||''; if(!ua.startsWith('pnpm/')){console.error('Use pnpm instead'); process.exit(1)}\"",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "db:push": "pnpm --filter @workspace/db push",
+    "frontend:build": "pnpm --filter @workspace/growitbuddy build",
+    "frontend:dev": "pnpm --filter @workspace/growitbuddy dev",
+    "backend:build": "pnpm run typecheck:libs && pnpm --filter @workspace/api-server build",
+    "backend:dev": "pnpm --filter @workspace/api-server dev",
+    "render:build": "pnpm run db:push && pnpm run backend:build",
+    "vercel:build": "pnpm run typecheck:libs && pnpm run frontend:build",
+    "start": "pnpm --filter @workspace/api-server start",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },

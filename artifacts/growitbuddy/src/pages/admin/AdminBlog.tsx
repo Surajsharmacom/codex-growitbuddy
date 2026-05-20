@@ -4,6 +4,7 @@ import { blogPosts as DEFAULT_POSTS, defaultSeo, type BlogPost, type PostSeo } f
 import { ImageCropUploader } from "@/components/admin/ImageCropUploader";
 import { ImagePickerField } from "@/components/admin/ImagePickerField";
 import { Card } from "@/components/admin/AdminField";
+import { apiUrl } from "@/lib/api";
 import {
   Plus, ArrowLeft, Bold, Italic, List, ListOrdered, Quote,
   Link2, AlignLeft, AlignCenter, AlignRight, AlignJustify,
@@ -754,7 +755,7 @@ function PostEditor({
   post: BlogPost; isNew: boolean; onBack: () => void; onSave: (p: BlogPost) => Promise<void>; allPosts: BlogPost[];
 }) {
   const { authFetch } = useAdmin();
-  const AI_SEO_URL = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api/admin/ai-seo/analyze";
+  const AI_SEO_URL = apiUrl("/admin/ai-seo/analyze");
   const [data, setData] = useState<BlogPost>(post);
   const [seo, setSeo] = useState<PostSeo>({ ...defaultSeo(), ...post.seo });
   const [mode, setMode] = useState<"visual" | "text">("visual");

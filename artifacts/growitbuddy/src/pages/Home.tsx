@@ -6,6 +6,7 @@ import { FadeUp } from "@/components/effects/TextReveal";
 import CountUp from "@/components/effects/CountUp";
 import SEOMeta from "@/components/SEOMeta";
 import { usePublicContent } from "@/hooks/usePublicContent";
+import { apiUrl } from "@/lib/api";
 
 interface HomeData {
   heroBadge: string;
@@ -391,7 +392,7 @@ export default function Home() {
     setCtaSubmitting(true);
     setCtaError("");
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}api/forms/contact`.replace(/\/\//g, "/"), {
+      const res = await fetch(apiUrl("/forms/contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: ctaEmail, name: "Homepage Lead", company: "—", message: "Homepage CTA email capture" }),

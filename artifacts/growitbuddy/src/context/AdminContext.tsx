@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
+import { apiUrl } from "@/lib/api";
 
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
 const TOKEN_KEY = "gb_admin_token";
 
 export type AdminRole = "super" | "member";
@@ -99,7 +99,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
-      const r = await fetch(`${API_BASE}/admin/verify`, {
+      const r = await fetch(apiUrl("/admin/verify"), {
         headers: { Authorization: `Bearer ${t}` },
       });
       if (!r.ok) {
@@ -122,7 +122,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, [runVerify]);
 
   const login = useCallback(async (password: string) => {
-    const r = await fetch(`${API_BASE}/admin/login`, {
+    const r = await fetch(apiUrl("/admin/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password }),
@@ -140,7 +140,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const teamLogin = useCallback(async (email: string, password: string) => {
-    const r = await fetch(`${API_BASE}/admin/team/login`, {
+    const r = await fetch(apiUrl("/admin/team/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -160,7 +160,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const t = tokenRef.current;
     if (t) {
-      await fetch(`${API_BASE}/admin/logout`, {
+      await fetch(apiUrl("/admin/logout"), {
         method: "POST",
         headers: { Authorization: `Bearer ${t}` },
       }).catch(() => {});
@@ -170,7 +170,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const getContent = useCallback(
     async (section: string): Promise<Record<string, unknown> | null> => {
-      const r = await authFetch(`${API_BASE}/admin/content/${section}`, {
+      const r = await authFetch(apiUrl(`/admin/content/${section}`), {
         headers: { "Content-Type": "application/json" },
       });
       if (!r.ok) return null;
@@ -182,7 +182,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const saveContent = useCallback(
     async (section: string, data: Record<string, unknown>) => {
-      const r = await authFetch(`${API_BASE}/admin/content/${section}`, {
+      const r = await authFetch(apiUrl(`/admin/content/${section}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ data }),

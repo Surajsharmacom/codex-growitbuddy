@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import SEOMeta from "@/components/SEOMeta";
+import { apiUrl } from "@/lib/api";
 
 const ROLES = [
   "Content Editor",
@@ -33,8 +34,6 @@ const schema = z.object({
 });
 type F = z.infer<typeof schema>;
 
-const API_BASE = `${import.meta.env.BASE_URL}api`.replace(/\/\//g, "/");
-
 export default function Internship() {
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
@@ -49,7 +48,7 @@ export default function Internship() {
   const onSubmit = async (data: F) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE}/forms/internship`, {
+      const res = await fetch(apiUrl("/forms/internship"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

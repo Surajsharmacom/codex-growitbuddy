@@ -6,8 +6,7 @@ import {
   Loader2, ChevronDown, ChevronUp, RotateCcw, Database,
   HardDrive, FolderOpen, Server, Clock,
 } from "lucide-react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 type StepStatus = "idle" | "running" | "ok" | "error" | "skipped";
 type Mode = "safe" | "advanced";
@@ -135,7 +134,7 @@ export default function AdminOptimize() {
     setStep("precheck", { status: "running", label: "Checking system health" });
     await sleep(400);
     try {
-      const r = await authFetch(`${API_BASE}/admin/optimize/precheck`, { method: "POST" });
+      const r = await authFetch(apiUrl("/admin/optimize/precheck"), { method: "POST" });
       const data: PrecheckResult = await r.json();
       if (!data.ok) {
         setStep("precheck", { status: "error", detail: data.issues.join(", ") });
@@ -155,7 +154,7 @@ export default function AdminOptimize() {
     // Step 2 — DB analyze
     setStep("db_analyze", { status: "running", label: mode === "advanced" ? "Vacuuming and analyzing database" : "Analyzing database" });
     try {
-      const r = await authFetch(`${API_BASE}/admin/optimize/db-analyze`, {
+      const r = await authFetch(apiUrl("/admin/optimize/db-analyze"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }),
@@ -176,7 +175,7 @@ export default function AdminOptimize() {
     // Step 3 — Cache clear
     setStep("cache_clear", { status: "running" });
     try {
-      const r = await authFetch(`${API_BASE}/admin/optimize/cache-clear`, { method: "POST" });
+      const r = await authFetch(apiUrl("/admin/optimize/cache-clear"), { method: "POST" });
       const data = await r.json() as { ok: boolean; detail?: string };
       setStep("cache_clear", { status: "ok", detail: data.detail });
     } catch {
@@ -188,7 +187,7 @@ export default function AdminOptimize() {
     // Step 4 — DB stats
     setStep("db_stats", { status: "running" });
     try {
-      const r = await authFetch(`${API_BASE}/admin/optimize/db-stats`, { method: "POST" });
+      const r = await authFetch(apiUrl("/admin/optimize/db-stats"), { method: "POST" });
       const data: DBStatsResult = await r.json();
       setDbStats(data);
       const total = Object.values(data.tables || {}).reduce((a, b) => a + b, 0);
@@ -202,7 +201,7 @@ export default function AdminOptimize() {
     // Step 5 — Media audit
     setStep("media_audit", { status: "running" });
     try {
-      const r = await authFetch(`${API_BASE}/admin/optimize/media-audit`, { method: "POST" });
+      const r = await authFetch(apiUrl("/admin/optimize/media-audit"), { method: "POST" });
       const data: MediaResult = await r.json();
       setMediaResult(data);
       setStep("media_audit", { status: "ok", detail: data.detail });

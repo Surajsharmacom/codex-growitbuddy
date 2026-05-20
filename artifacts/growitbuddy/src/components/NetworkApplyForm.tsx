@@ -8,6 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import SEOMeta from "@/components/SEOMeta";
+import { apiUrl } from "@/lib/api";
 
 /* ── Schemas ─────────────────────────────────────────────── */
 const baseFields = {
@@ -156,8 +157,7 @@ export default function NetworkApplyForm({ type }: { type: NetworkApplyType }) {
   async function doSubmit(payload: Record<string, unknown>) {
     setSubmitting(true);
     try {
-      const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const res = await fetch(`${base}/api/forms/${cfg.apiEndpoint}`.replace(/\/\//g, "/"), {
+      const res = await fetch(apiUrl(`/forms/${cfg.apiEndpoint}`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

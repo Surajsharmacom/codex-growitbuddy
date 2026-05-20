@@ -2,8 +2,7 @@ import { useState, useRef, useCallback, useId } from "react";
 import { Upload, X, RotateCcw, Check, Crop, Images } from "lucide-react";
 import { MediaLibrary } from "./MediaLibrary";
 import { useAdmin } from "@/context/AdminContext";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiAssetUrl, apiUrl } from "@/lib/api";
 
 type Handle = "tl" | "tr" | "bl" | "br" | "move" | "new";
 type AspectKey = "free" | "16:9" | "4:3" | "1:1" | "3:4";
@@ -192,7 +191,7 @@ export function ImageCropUploader({ value, onChange }: Props) {
       );
       const fd = new FormData();
       fd.append("file", blob, "image.png");
-      const res = await authFetch(`${API}/admin/upload`, {
+      const res = await authFetch(apiUrl("/admin/upload"), {
         method: "POST",
         body: fd,
       });
@@ -264,7 +263,7 @@ export function ImageCropUploader({ value, onChange }: Props) {
       {stage === "done" && (
         <div className="space-y-2">
           <div className="relative rounded-xl overflow-hidden group" style={{ height: 150 }}>
-            <img src={finalSrc} alt="Featured" className="w-full h-full object-cover" />
+            <img src={apiAssetUrl(finalSrc)} alt="Featured" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
               <button onClick={() => setStage("crop")}
                 className="bg-white text-[#0B0B0B] text-[11px] font-semibold px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] flex items-center gap-1">

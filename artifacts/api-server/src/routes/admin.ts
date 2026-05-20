@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { randomBytes, createHmac, timingSafeEqual, scrypt } from "crypto";
 import { db, pool, siteContent, leads, certificates, teamMembers } from "@workspace/db";
 import { eq, desc, count } from "drizzle-orm";
@@ -37,6 +37,11 @@ const upload = multer({
 });
 
 const router = Router();
+
+function uploadUrl(req: Request, filename: string): string {
+  const baseUrl = process.env.PUBLIC_API_URL?.replace(/\/$/, "") ?? `${req.protocol}://${req.get("host")}`;
+  return `${baseUrl}/api/uploads/${filename}`;
+}
 
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 const revokedTokens = new Set<string>();
@@ -392,11 +397,11 @@ router.post("/upload", authMiddleware, upload.single("file"), (req, res) => {
     res.status(400).json({ error: "No file uploaded" });
     return;
   }
-  const url = `/api/uploads/${file.filename}`;
+  const url = uploadUrl(req, file.filename);
   res.json({ url, filename: file.filename, size: file.size });
 });
 
-router.get("/media", authMiddleware, async (_req, res) => {
+router.get("/media", authMiddleware, async (req, res) => {
   try {
     const files = await readdir(UPLOADS_DIR);
     const images = files
@@ -405,7 +410,7 @@ router.get("/media", authMiddleware, async (_req, res) => {
       .reverse()
       .map((filename) => ({
         filename,
-        url: `/api/uploads/${filename}`,
+        url: uploadUrl(req, filename),
         uploadedAt: parseInt(filename.split("_")[0] || "0", 10),
       }));
     res.json(images);

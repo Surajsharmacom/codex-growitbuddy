@@ -7,8 +7,7 @@ import {
   Info, AlignLeft, Menu as MenuIcon, Inbox, TrendingUp,
   CheckCircle2, Clock, Network, Share2, BarChart2, BookOpen, Image,
 } from "lucide-react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface SectionStatus { section: string; updatedAt: string; }
 
@@ -53,8 +52,8 @@ export default function AdminDashboard() {
       setLoading(true);
       try {
         const [secRes, leadsRes, blogData, infData] = await Promise.all([
-          authFetch(`${API_BASE}/admin/sections`).then((r) => r.json()),
-          authFetch(`${API_BASE}/admin/leads/stats`).then((r) => r.json()),
+          authFetch(apiUrl("/admin/sections")).then((r) => r.json()),
+          authFetch(apiUrl("/admin/leads/stats")).then((r) => r.json()),
           getContent("blog"),
           getContent("influencers"),
         ]);

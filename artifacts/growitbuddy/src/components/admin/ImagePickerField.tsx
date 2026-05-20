@@ -2,8 +2,7 @@ import { useRef, useState, useId } from "react";
 import { Upload, Images, X, UserCircle2 } from "lucide-react";
 import { MediaLibrary } from "./MediaLibrary";
 import { useAdmin } from "@/context/AdminContext";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiAssetUrl, apiUrl } from "@/lib/api";
 
 interface Props {
   value: string;
@@ -27,7 +26,7 @@ export function ImagePickerField({ value, onChange, label, shape = "circle", siz
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await authFetch(`${API}/admin/upload`, {
+      const res = await authFetch(apiUrl("/admin/upload"), {
         method: "POST",
         body: fd,
       });
@@ -64,7 +63,7 @@ export function ImagePickerField({ value, onChange, label, shape = "circle", siz
         style={{ width: size, height: size, borderRadius: radius, flexShrink: 0, border: "1.5px solid rgba(11,11,11,0.1)", overflow: "hidden", background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center" }}
       >
         {value ? (
-          <img src={value} alt={label ?? "photo"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={apiAssetUrl(value)} alt={label ?? "photo"} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
           <UserCircle2 size={size * 0.45} style={{ color: "rgba(11,11,11,0.2)" }} />
         )}

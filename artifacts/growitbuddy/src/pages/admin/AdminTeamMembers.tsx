@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAdmin, ALL_PERMISSIONS } from "@/context/AdminContext";
 import { UserPlus, Trash2, Edit2, Check, X, Eye, EyeOff, Shield, Users, ChevronDown, ChevronUp } from "lucide-react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface TeamMember {
   id: number;
@@ -175,7 +174,7 @@ export default function AdminTeamMembers() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await authFetch(`${API_BASE}/admin/team`);
+      const r = await authFetch(apiUrl("/admin/team"));
       if (r.ok) setMembers(await r.json());
     } finally {
       setLoading(false);
@@ -238,13 +237,13 @@ export default function AdminTeamMembers() {
 
       let r: Response;
       if (editId) {
-        r = await authFetch(`${API_BASE}/admin/team/${editId}`, {
+        r = await authFetch(apiUrl(`/admin/team/${editId}`), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
       } else {
-        r = await authFetch(`${API_BASE}/admin/team`, {
+        r = await authFetch(apiUrl("/admin/team"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -264,7 +263,7 @@ export default function AdminTeamMembers() {
   }
 
   async function handleDelete(id: number) {
-    const r = await authFetch(`${API_BASE}/admin/team/${id}`, { method: "DELETE" });
+    const r = await authFetch(apiUrl(`/admin/team/${id}`), { method: "DELETE" });
     if (r.ok) {
       setDeleteId(null);
       await load();
@@ -272,7 +271,7 @@ export default function AdminTeamMembers() {
   }
 
   async function toggleActive(m: TeamMember) {
-    await authFetch(`${API_BASE}/admin/team/${m.id}`, {
+    await authFetch(apiUrl(`/admin/team/${m.id}`), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isActive: !m.isActive }),

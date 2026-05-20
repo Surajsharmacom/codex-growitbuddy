@@ -8,6 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import SEOMeta from "@/components/SEOMeta";
 import { usePublicContent } from "@/hooks/usePublicContent";
+import { apiUrl } from "@/lib/api";
 
 interface ContactPageData {
   heroHeadline: string;
@@ -145,7 +146,7 @@ export default function Contact() {
   const onSubmit = async (data: F) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}api/forms/contact`.replace(/\/\//g, "/"), {
+      const res = await fetch(apiUrl("/forms/contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useAdmin } from "@/context/AdminContext";
 import { PageHeader, Card, SectionTitle, Input, SaveBar } from "@/components/admin/AdminField";
 import { Plus, Trash2, ChevronDown, ChevronUp, ShieldCheck, ShieldX, Copy, ExternalLink, Download } from "lucide-react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface Certificate {
   id: number;
@@ -49,7 +48,7 @@ function CertRow({
   async function handleSave() {
     setSaving(true);
     try {
-      const res = await authFetch(`${API_BASE}/admin/certificates/${cert.id}`, {
+      const res = await authFetch(apiUrl(`/admin/certificates/${cert.id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -204,7 +203,7 @@ export default function AdminCertificates() {
   });
 
   useEffect(() => {
-    authFetch(`${API_BASE}/admin/certificates`)
+    authFetch(apiUrl("/admin/certificates"))
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data)) setCerts(data);
@@ -219,7 +218,7 @@ export default function AdminCertificates() {
     }
     setCreating(true);
     try {
-      const res = await authFetch(`${API_BASE}/admin/certificates`, {
+      const res = await authFetch(apiUrl("/admin/certificates"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newForm),
@@ -236,7 +235,7 @@ export default function AdminCertificates() {
 
   async function handleDelete(id: number) {
     if (!confirm("Delete this certificate? This cannot be undone.")) return;
-    await authFetch(`${API_BASE}/admin/certificates/${id}`, { method: "DELETE" });
+    await authFetch(apiUrl(`/admin/certificates/${id}`), { method: "DELETE" });
     setCerts((p) => p.filter((c) => c.id !== id));
   }
 

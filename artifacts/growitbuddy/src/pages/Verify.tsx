@@ -3,8 +3,7 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck, ShieldX, Search, AlertCircle, ArrowRight } from "lucide-react";
 import SEOMeta from "@/components/SEOMeta";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 interface CertResult {
   certificateId: string;
@@ -136,7 +135,7 @@ export default function Verify() {
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch(`${API_BASE}/admin/public/certificate/${encodeURIComponent(id)}`);
+      const res = await fetch(apiUrl(`/admin/public/certificate/${encodeURIComponent(id)}`));
       if (res.status === 404) {
         setResult("not_found");
       } else if (!res.ok) {

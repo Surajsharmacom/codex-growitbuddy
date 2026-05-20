@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-
-const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiUrl } from "@/lib/api";
 
 // Session-level cache — persists for the lifetime of the tab
 const cache = new Map<string, object>();
@@ -10,7 +9,7 @@ const inFlight = new Map<string, Promise<object | null>>();
 function fetchSection(section: string): Promise<object | null> {
   if (inFlight.has(section)) return inFlight.get(section)!;
 
-  const req = fetch(`${API_BASE}/admin/public/content/${section}`)
+  const req = fetch(apiUrl(`/admin/public/content/${section}`))
     .then((r) => (r.ok ? r.json() : null))
     .then((res) => {
       inFlight.delete(section);

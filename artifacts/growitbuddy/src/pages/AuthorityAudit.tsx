@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
 import SEOMeta from "@/components/SEOMeta";
 import { usePublicContent } from "@/hooks/usePublicContent";
+import { apiUrl } from "@/lib/api";
 
 const TEXT = "#0B0B0B";
 type Answers = Record<string, string>;
@@ -337,7 +338,7 @@ export default function AuthorityAudit() {
     if (!newsletterEmail.includes("@")) return;
     setNewsletterBusy(true);
     try {
-      await fetch(`${import.meta.env.BASE_URL}api/forms/newsletter`.replace(/\/\//g, "/"), {
+      await fetch(apiUrl("/forms/newsletter"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: newsletterEmail, source: "Authority Audit" }),

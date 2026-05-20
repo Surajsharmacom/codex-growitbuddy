@@ -8,6 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import SEOMeta from "@/components/SEOMeta";
 import { usePublicContent } from "@/hooks/usePublicContent";
+import { apiUrl } from "@/lib/api";
 
 interface FullTimePageData {
   heroLabel: string; heroHeadline: string; heroSubtext: string;
@@ -77,7 +78,7 @@ export default function FullTime() {
   const onSubmit = async (data: F) => {
     setSubmitting(true);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}api/forms/full-time`.replace(/\/\//g, "/"), {
+      const res = await fetch(apiUrl("/forms/full-time"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, otherRole: data.role === "Other" ? otherRole : undefined }),

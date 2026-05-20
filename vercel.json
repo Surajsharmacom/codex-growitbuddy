@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "buildCommand": "corepack enable && pnpm install --frozen-lockfile && pnpm run vercel:build",
+  "outputDirectory": "artifacts/growitbuddy/dist/public",
+  "installCommand": "corepack enable && pnpm install --frozen-lockfile",
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/:path((?!.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

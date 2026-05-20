@@ -5,8 +5,7 @@ import {
   Upload, Trash2, Copy, Check, RefreshCw, ImageIcon,
   Search, X, ZoomIn,
 } from "lucide-react";
-
-const API = import.meta.env.BASE_URL.replace(/\/$/, "") + "/api";
+import { apiAssetUrl, apiUrl } from "@/lib/api";
 
 interface MediaItem {
   filename: string;
@@ -38,7 +37,7 @@ export default function AdminMediaLibrary() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await authFetch(`${API}/admin/media`);
+      const res = await authFetch(apiUrl("/admin/media"));
       if (res.ok) setItems(await res.json());
     } finally {
       setLoading(false);
@@ -55,7 +54,7 @@ export default function AdminMediaLibrary() {
       await Promise.all(arr.map(async (file) => {
         const fd = new FormData();
         fd.append("file", file);
-        await authFetch(`${API}/admin/upload`, {
+        await authFetch(apiUrl("/admin/upload"), {
           method: "POST",
           body: fd,
         });
@@ -70,7 +69,7 @@ export default function AdminMediaLibrary() {
     if (!confirm(`Delete "${cleanName(item.filename)}"? This cannot be undone.`)) return;
     setDeleting(item.filename);
     try {
-      await authFetch(`${API}/admin/media/${encodeURIComponent(item.filename)}`, {
+      await authFetch(apiUrl(`/admin/media/${encodeURIComponent(item.filename)}`), {
         method: "DELETE",
       });
       setItems((prev) => prev.filter((i) => i.filename !== item.filename));
@@ -194,7 +193,7 @@ export default function AdminMediaLibrary() {
                 >
                   <div className="relative flex-1 overflow-hidden">
                     <img
-                      src={item.url}
+                      src={apiAssetUrl(item.url)}
                       alt={cleanName(item.filename)}
                       className="w-full h-full object-cover"
                       loading="lazy"
@@ -289,7 +288,7 @@ export default function AdminMediaLibrary() {
             </div>
             <div className="flex-1 overflow-auto flex items-center justify-center p-4 bg-[#F7F7F5]" style={{ minHeight: 300 }}>
               <img
-                src={preview.url}
+                src={apiAssetUrl(preview.url)}
                 alt={cleanName(preview.filename)}
                 style={{ maxWidth: "100%", maxHeight: "68vh", objectFit: "contain", borderRadius: 12 }}
               />
